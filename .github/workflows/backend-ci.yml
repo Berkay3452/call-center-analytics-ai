@@ -318,7 +318,11 @@ jobs:
           version: ${{ env.UV_VERSION }}
       - name: Bilinen açıklar (requirements.txt)
         working-directory: backend
-        run: uvx pip-audit --requirement requirements.txt --no-deps --disable-pip
+        # orjson 3.13.0: düzeltilmiş sürüm yok (11.12.2026); gerekçe docs/guvenlik_yuk.md. Sürüm çıkınca kaldırın.
+        run: >-
+          uvx pip-audit --requirement requirements.txt --no-deps --disable-pip
+          --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404
+          --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
 
   backend-ci:
     # Branch korumasında yalnızca bu kontrol "zorunlu" yapılır. Backend'e dokunmayan PR'larda
