@@ -122,6 +122,12 @@ export function groupTurns(segments: LiveSegment[]): LiveTurn[] {
   return turns;
 }
 
+/** Canlı yazımda sıradaki parçanın (en çok 4 harflik "token") bittiği konum. */
+export function nextTokenEnd(text: string, from: number): number {
+  const match = /^\s*\S{1,4}/.exec(text.slice(from));
+  return match ? from + match[0].length : text.length;
+}
+
 export const SPEAKER_LABEL: Record<LiveSpeaker, string> = {
   rep: "Temsilci",
   customer: "Müşteri",

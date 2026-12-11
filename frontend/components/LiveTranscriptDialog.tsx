@@ -8,6 +8,7 @@ import {
   SPEAKER_LABEL,
   formatMs,
   groupTurns,
+  nextTokenEnd,
   type LiveStatus,
 } from "@/lib/transcript-live";
 
@@ -23,21 +24,11 @@ const STATUS_INFO: Record<LiveStatus, { label: string; tone: "brand" | "success"
 const STICK_THRESHOLD_PX = 48;
 /** Yazıya çevirme bitince pencere bu süre sonra kendiliğinden kapanır; analiz adımları görünür kalır. */
 export const AUTO_CLOSE_MS = 6000;
-/** Canlı yazımda kelimeler bu aralıkla tek tek görünür. */
-const WORD_DELAY_MS = 45;
-
-/** Metni kelime kelime açar (daktilo etkisi); `active` değilse metnin tamamı görünür. */
-function TypedText({ text, active }: { text: string; active: boolean }) {
-  const words = useMemo(() => text.split(/(\s+)/), [text]);
-  const [count, setCount] = useState(0);
-  const shown = active ? Math.min(count, words.length) : words.length;
-  useEffect(() => {
-    if (!active || shown >= words.length) return;
-    const timer = setTimeout(() => setCount(shown + 2), WORD_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [active, shown, words]);
-  return <>{words.slice(0, shown).join("")}</>;
-}
+/** Canlı yazımda metin parça parça (token) bu aralıkla görünür. */
+const TOKEN_DELAY_MS = 110;
+/** Yazım çok geride kalırsa (ör. pencere sonradan açıldı) bu aralığa hızlanır. */
+const CATCH_UP_DELAY_MS = 55;
+const CATCH_UP_BACKLOG = 600;
 
 /**
  * Yazıya çevirme (2. adım) sürerken açılan pop-up: cümleler konuşmacıya göre (temsilci solda,
@@ -58,6 +49,29 @@ export function LiveTranscriptDialog({
     () => groupTurns(hasFinal ? finalSegments : segments),
     [hasFinal, finalSegments, segments],
   );
+  // Tüm konuşma tek sırada yazılır: bir baloncuk bitmeden sonraki açılmaz. Yazıya çevirme
+  // bitse de kalan metin akmaya devam eder; hata/kopmada eldeki metnin tamamı gösterilir.
+  const fullText = useMemo(() => turns.map((t) => t.text).join(" "), [turns]);
+  const typingAllowed = status === "baglaniyor" || status === "canli" || status === "bitti";
+  const [revealed, setRevealed] = useState(0);
+  const shown = typingAllowed ? Math.min(revealed, fullText.length) : fullText.length;
+  const typing = shown < fullText.length;
+  useEffect(() => {
+    if (!typing) return;
+    const delay = fullText.length - shown > CATCH_UP_BACKLOG ? CATCH_UP_DELAY_MS : TOKEN_DELAY_MS;
+    const timer = setTimeout(() => setRevealed(nextTokenEnd(fullText, shown)), delay);
+    return () => clearTimeout(timer);
+  }, [typing, shown, fullText]);
+  const visibleTurns = useMemo(() => {
+    const visible: typeof turns = [];
+    let start = 0;
+    for (const turn of turns) {
+      if (shown <= start) break;
+      visible.push({ ...turn, text: turn.text.slice(0, shown - start) });
+      start += turn.text.length + 1;
+    }
+    return visible;
+  }, [turns, shown]);
   const modalRef = useFocusTrap<HTMLDivElement>({ isOpen: true, onClose });
   const logRef = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(true);
@@ -68,16 +82,16 @@ export function LiveTranscriptDialog({
     setStuck(true);
   }, []);
 
-  // Yeni cümle gelince, kullanıcı yukarı kaydırmadıysa en alta kaydır.
+  // Metin akarken, kullanıcı yukarı kaydırmadıysa en alta kaydır.
   useEffect(() => {
     if (stuck && logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
-  }, [turns, stuck]);
+  }, [shown, stuck]);
 
   useEffect(() => {
-    if (status !== "bitti") return;
+    if (status !== "bitti" || typing) return;
     const timer = setTimeout(onClose, AUTO_CLOSE_MS);
     return () => clearTimeout(timer);
-  }, [status, onClose]);
+  }, [status, typing, onClose]);
 
   const info = STATUS_INFO[status];
   const live = status === "canli" || status === "baglaniyor";
@@ -127,7 +141,7 @@ export function LiveTranscriptDialog({
                     : "Konuşma bekleniyor…"}
               </p>
             )}
-            {turns.map((turn) => {
+            {visibleTurns.map((turn) => {
               const isRep = turn.speaker === "rep";
               return (
                 <div
@@ -145,13 +159,13 @@ export function LiveTranscriptDialog({
                       {SPEAKER_LABEL[turn.speaker]} · {formatMs(turn.start_ms)}
                     </p>
                     <p className="whitespace-pre-wrap break-words">
-                      <TypedText text={turn.text} active={!hasFinal && live} />
+                      {turn.text}
                     </p>
                   </div>
                 </div>
               );
             })}
-            {live && turns.length > 0 && (
+            {(live || typing) && turns.length > 0 && (
               <p className="flex items-center gap-1 text-xs text-slate-400" aria-hidden="true">
                 <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-brand-500" />
                 yazılıyor…

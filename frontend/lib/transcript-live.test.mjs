@@ -6,6 +6,7 @@ import {
   formatMs,
   groupTurns,
   initialLiveState,
+  nextTokenEnd,
   parseSegment,
   reduceLive,
 } from "./transcript-live.ts";
@@ -107,4 +108,17 @@ test("turn olayları nihai cümleleri ayrı listeye koyar ve tekilleştirir", ()
   ]);
   assert.equal(s.segments.length, 1);
   assert.deepEqual(s.finalSegments.map((x) => x.speaker), ["rep", "customer"]);
+});
+
+test("nextTokenEnd metni kısa parçalar halinde sona kadar ilerletir", () => {
+  const text = "Merhaba, tekne su alıyor.";
+  const parts = [];
+  for (let at = 0; at < text.length; ) {
+    const end = nextTokenEnd(text, at);
+    assert.ok(end > at);
+    parts.push(text.slice(at, end));
+    at = end;
+  }
+  assert.equal(parts.join(""), text);
+  assert.ok(parts.every((p) => p.trim().length <= 4));
 });
