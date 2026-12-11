@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { AnalysisTracker } from "@/components/AnalysisTracker";
 import { AppShell } from "@/components/layout/AppShell";
 import { SessionProvider, type ClientSession } from "@/lib/session-context";
@@ -10,6 +11,8 @@ import { SESSION_COOKIE, getSessionKey, verifySessionToken } from "@/lib/server/
  * `Suspense` sınırı içinde kullanılır. Tarayıcı rolü kendisi seçemez.
  */
 export async function SessionBoundary({ children }: { children: React.ReactNode }) {
+  // Oturum süresi güncel saatle denetlenir; ön üretimde `Date.now()` okunmasın.
+  await connection();
   const key = await getSessionKey(process.env);
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   const verified = key ? await verifySessionToken(token, key) : null;

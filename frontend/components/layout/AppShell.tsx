@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useSession } from "@/lib/session-context";
 import type { Role } from "@/lib/types";
@@ -53,7 +53,6 @@ function isTabActive(pathname: string, href: string): boolean {
  * Yan menü yoktur; sayfa içeriği tek sütunda, tam genişlikte akar.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
   const pathname = usePathname();
   const session = useSession();
   const [signingOut, setSigningOut] = useState(false);
@@ -74,8 +73,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
-      router.replace("/login");
-      router.refresh();
+      // Tam sayfa yükleme: kabuk bileşeni sayfa geçişinde korunduğu için "Çıkılıyor…" durumu
+      // sonraki oturuma taşınıyordu; önceki kullanıcıdan istemcide bir şey de kalmaz.
+      window.location.replace("/login");
     }
   };
 
