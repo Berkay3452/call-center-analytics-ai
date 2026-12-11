@@ -33,7 +33,7 @@ import {
 // Tarih aralığı opsiyonları (Sentetik seed verileri 5-13 Ekim 2026 arasındadır)
 const DATE_RANGE_OPTIONS = [
   { value: "30", label: "Son 30 gün" },
-  { value: "oct2026", label: "Ekim 2026 (demo verisi)" },
+  { value: "oct2026", label: "Ekim 2026" },
   { value: "7", label: "Son 7 gün" },
   { value: "90", label: "Son 3 ay" },
   { value: "365", label: "Son 1 yıl" },
