@@ -74,6 +74,8 @@ Mevcut, kapsamı genişlemeden korunan testler: sohbet oturumu başka sahibe ait
 | `.gitignore` | `.env*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.jks`, `id_rsa*`, `credentials.json` |
 | `tests/test_secret_hygiene.py` | LLM/STT/embedding/servis/Supabase anahtarları yalnızca ortamdan okunur, varsayılanı yok, `repr`/dump/günlüğe düşmez; kaynakta anahtar deseni yok; `.env.example` boş |
 
+**Geçici istisna (11 Aralık 2026):** `orjson` 3.13.0 için `PYSEC-2026-4403`, `-4404`, `-4405`, `-4406` pip-audit'te yok sayılır. Yayımlanmış düzeltilmiş sürüm yoktur; paket dolaylı bağımlılıktır (LangGraph/LangSmith). Düzeltilmiş sürüm çıkınca `uv.lock` güncellenir ve istisna kaldırılır.
+
 Sınırlar: gitleaks ve Trivy ilk kez CI'da çalışır (yerelde ikili indirilmedi); ilk çalışmada yanlış pozitif çıkarsa `.gitleaksignore` ile gerekçeli eklenir.
 
 ## 5. Hız sınırı ölçümü (#271, 2026-11-17)
