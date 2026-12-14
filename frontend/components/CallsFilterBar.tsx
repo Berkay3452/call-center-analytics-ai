@@ -6,12 +6,15 @@ import {
   CALL_TYPE_LABELS,
   MARINA_OPTIONS,
   REQUEST_CATEGORY_LABELS,
+  SENTIMENT_LABELS,
   URGENCY_LABELS,
+  type Sentiment,
   type CallType,
   type RequestCategory,
   type Urgency,
 } from "@/lib/types";
 import { Button, Input, Select } from "@/components/ui";
+import { DATE_RANGE_OPTIONS } from "@/lib/date-range";
 
 const STATE_OPTIONS: { value: string; label: string }[] = [
   { value: "beklemede", label: "Sırada" },
@@ -30,6 +33,10 @@ export interface CallsFilterBarProps {
   showCallType?: boolean;
   showState?: boolean;
   showStatus?: boolean;
+  /** Hazır tarih aralığı ve özel tarih seçimi (çağrı listesi). */
+  showDateRange?: boolean;
+  /** Müşteri duygusu / şikâyet filtresi. */
+  showSentiment?: boolean;
   className?: string;
   placeholder?: string;
 }
@@ -41,6 +48,8 @@ export function CallsFilterBar({
   showCallType = true,
   showState = true,
   showStatus = false,
+  showDateRange = false,
+  showSentiment = false,
   className = "",
   placeholder = "Müşteri adı, tekne adı veya marina ara...",
 }: CallsFilterBarProps) {
@@ -59,6 +68,12 @@ export function CallsFilterBar({
   const urlMarina = searchParams.get("marina") ?? "";
   const urlDateFrom = searchParams.get("date_from") ?? "";
   const urlDateTo = searchParams.get("date_to") ?? "";
+  const urlRange = searchParams.get("range") ?? "";
+  const urlSentiment = searchParams.get("sentiment") ?? "";
+  const urlComplaint = searchParams.get("complaint") ?? "";
+  const [customDates, setCustomDates] = useState(Boolean(urlDateFrom || urlDateTo));
+  const dateSelect = urlRange || (customDates || urlDateFrom || urlDateTo ? "ozel" : "all");
+  const sentimentSelect = urlComplaint === "true" ? "sikayet" : urlSentiment || "all";
 
   const [prevUrlQ, setPrevUrlQ] = useState(urlQ);
   const [searchVal, setSearchVal] = useState(urlQ);
@@ -122,12 +137,16 @@ export function CallsFilterBar({
       urlStatus ||
       urlMarina ||
       urlDateFrom ||
-      urlDateTo,
+      urlDateTo ||
+      urlRange ||
+      urlSentiment ||
+      urlComplaint,
   );
 
   const handleReset = () => {
     setSearchVal("");
     setDateError(null);
+    setCustomDates(false);
     const params = new URLSearchParams(searchParams.toString());
     const filterKeys = [
       "q",
@@ -139,6 +158,9 @@ export function CallsFilterBar({
       "date_from",
       "date_to",
       "status",
+      "range",
+      "sentiment",
+      "complaint",
     ];
     filterKeys.forEach((key) => params.delete(key));
     params.set("page", "1");
@@ -254,12 +276,86 @@ export function CallsFilterBar({
 
         {compact && categoryFilter}
 
+        {showSentiment && (
+          <Select
+            id="filter-sentiment"
+            value={sentimentSelect}
+            onChange={(e) => {
+              const value = e.target.value;
+              applyFilterChanges(
+                value === "sikayet"
+                  ? { sentiment: null, complaint: "true" }
+                  : { sentiment: value, complaint: null },
+              );
+            }}
+            disabled={isPending}
+            aria-label="Duygu filtresi"
+            className={sel}
+          >
+            <option value="all">Duygu (tümü)</option>
+            {(Object.keys(SENTIMENT_LABELS) as Sentiment[]).map((s) => (
+              <option key={s} value={s}>
+                {SENTIMENT_LABELS[s]}
+              </option>
+            ))}
+            <option value="sikayet">Şikâyetli</option>
+          </Select>
+        )}
+
+        {showDateRange && (
+          <Select
+            id="filter-date-range"
+            value={dateSelect}
+            onChange={(e) => {
+              const value = e.target.value;
+              setCustomDates(value === "ozel");
+              setDateError(null);
+              if (value !== "ozel") applyFilterChanges({ range: value, date_from: null, date_to: null });
+              else if (urlRange) applyFilterChanges({ range: null });
+            }}
+            disabled={isPending}
+            aria-label="Tarih filtresi"
+            className={sel}
+          >
+            <option value="all">Tarih (tümü)</option>
+            {DATE_RANGE_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+            <option value="ozel">Özel tarih seç…</option>
+          </Select>
+        )}
+
         {hasActiveFilters && (
           <Button variant="ghost" onClick={handleReset} disabled={isPending}>
             Temizle
           </Button>
         )}
       </div>
+
+      {showDateRange && compact && dateSelect === "ozel" && (
+        <div className="flex flex-wrap items-end gap-3">
+          {(["date_from", "date_to"] as const).map((key) => (
+            <label key={key} className="text-xs font-medium text-slate-700">
+              <span className="mb-1 block">{key === "date_from" ? "Başlangıç tarihi" : "Bitiş tarihi"}</span>
+              <Input
+                type="date"
+                lang="tr"
+                value={key === "date_from" ? urlDateFrom : urlDateTo}
+                min={key === "date_to" ? urlDateFrom || undefined : undefined}
+                max={key === "date_from" ? urlDateTo || undefined : undefined}
+                onChange={(e) => applyFilterChanges({ [key]: e.target.value || null })}
+                disabled={isPending}
+                className="w-auto"
+              />
+            </label>
+          ))}
+          <p role={dateError ? "alert" : undefined} className="text-xs text-red-700 empty:hidden">
+            {dateError}
+          </p>
+        </div>
+      )}
 
       {!compact && (
         <div className={crmLayout ? "contents" : "flex flex-wrap items-center gap-2"}>

@@ -704,6 +704,9 @@ class BoatRef:
 
     id: str
     name: str
+    model: str | None = None
+    year: int | None = None
+    marina: str | None = None
 
 
 async def owner_boats(owner_id: str, *, session: AsyncSession | None = None) -> list[BoatRef]:
@@ -714,9 +717,13 @@ async def owner_boats(owner_id: str, *, session: AsyncSession | None = None) -> 
 
     async def _query(sess: AsyncSession) -> list[BoatRef]:
         rows = await sess.execute(
-            select(Boat.id, Boat.name).where(Boat.owner_id == owner_uuid).order_by(Boat.name)
+            select(Boat.id, Boat.name, Boat.model, Boat.year, Boat.marina)
+            .where(Boat.owner_id == owner_uuid)
+            .order_by(Boat.name)
         )
-        return [BoatRef(id=str(i), name=n) for i, n in rows.all()]
+        return [
+            BoatRef(id=str(i), name=n, model=m, year=y, marina=mr) for i, n, m, y, mr in rows.all()
+        ]
 
     if session is not None:
         return await _query(session)

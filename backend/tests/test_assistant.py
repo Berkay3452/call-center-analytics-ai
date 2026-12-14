@@ -539,13 +539,13 @@ def test_refusal_messages_point_to_what_the_assistant_can_do() -> None:
 async def test_general_question_gets_direct_llm_answer_without_sources() -> None:
     llm, model = llm_with(
         '{"question_type": "genel_sohbet", "tool": null}',
-        '{"answer": "Kış bakımı; motoru kışa hazırlamak, suyu boşaltmak ve tekneyi örtmektir."}',
+        '{"answer": "Osmoz; polyester gövdede su emmesinden oluşan kabarcıklardır."}',
     )
 
-    answer = await answer_question(ask("Kış bakımı nedir?"), llm=llm, today=TODAY)
+    answer = await answer_question(ask("Osmoz nedir?"), llm=llm, today=TODAY)
 
     assert answer.question_type == QuestionType.GENEL_SOHBET and answer.found
-    assert answer.answer.startswith("Kış bakımı;") and answer.sources == []
+    assert answer.answer.startswith("Osmoz;") and answer.sources == []
     assert len(model.calls) == 2  # planlayıcı + genel cevap; arama yok
     # Genel cevaba kullanıcının kayıtları verilmez.
     assert "[note-" not in model.last_user and "exp-" not in model.last_user

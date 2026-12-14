@@ -21,7 +21,7 @@ test.describe("Miço Usta — Uçtan Uca Duman Testleri (#116)", () => {
 
     // Arama hacmi / Günlük trend grafiği
     await expect(
-      page.getByRole("heading", { name: "Günlük Çağrı Sayısı Trendi" }),
+      page.getByRole("heading", { name: /Çağrı Sayısı Trendi/ }),
     ).toBeVisible();
 
     // Satış kaçırma sebepleri bölümü
@@ -683,7 +683,7 @@ test("Issue #202: erişilebilir halka grafikler, altı dilim sınırı ve canlı
   await page.goto("/admin/analytics");
   const date = page.getByLabel("Tarih aralığı", { exact: true });
   await expect(date).toBeEnabled();
-  await expect(date).toHaveValue("oct2026"); // varsayılan dönem demo verisinin olduğu ay
+  await expect(date).toHaveValue("180"); // varsayılan dönem son 6 ay
   const charts = page.getByTestId("distribution-chart");
   await expect(charts).toHaveCount(5);
   for (const title of ["Talep Kategorisi", "Aciliyet Dağılımı", "En Yoğun Marinalar", "Satış Kaçırma Sebepleri", "Müşteri Duygusu"]) {
@@ -715,7 +715,7 @@ test("Issue #202: erişilebilir halka grafikler, altı dilim sınırı ve canlı
   await date.selectOption("7");
   await expect(page.getByRole("heading", { name: "Henüz çağrı verisi bulunmuyor" })).toBeVisible();
   await expect(charts).toHaveCount(0);
-  await date.selectOption("oct2026");
+  await date.selectOption("180");
   await expect(charts).toHaveCount(5);
 });
 

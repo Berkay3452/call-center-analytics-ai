@@ -1409,6 +1409,8 @@ export interface CallQueryFilters {
   request_category?: string;
   state?: string;
   status?: string;
+  sentiment?: string;
+  complaint?: string;
   marina?: string;
   q?: string;
   page?: number;

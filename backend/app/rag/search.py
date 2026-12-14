@@ -25,6 +25,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.rag.base import Embedder
+from app.rag.embedders import EmbeddingError
 from app.rag.rerankers import Reranker, RerankError
 from app.schemas.assistant import SourceRef
 
@@ -168,7 +169,14 @@ async def hybrid_search(
         return []
     tsq = build_tsquery(query) if mode != "vector" else None
     use_vec = mode != "text"
-    qvec = await embedder.embed_query(query) if use_vec else [0.0] * embedder.dim
+    qvec = [0.0] * embedder.dim
+    if use_vec:
+        try:
+            qvec = await embedder.embed_query(query)
+        except EmbeddingError:
+            # Embedding servisi kapalı: hata vermek yerine yalnızca tam metin araması yapılır.
+            log.warning("rag.embedding_unavailable")
+            use_vec = False
     wanted = max(limit, rerank_top) if reranker else limit  # eşik sonrası tutulacak aday sayısı
     rows = (
         await session.execute(

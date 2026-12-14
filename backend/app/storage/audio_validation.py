@@ -35,6 +35,7 @@ _MAGIC: dict[str, Callable[[bytes], bool]] = {
     ".wav": lambda h: h[:4] == b"RIFF" and h[8:12] == b"WAVE",
     ".mp3": _is_mp3,
     ".m4a": lambda h: h[4:8] == b"ftyp",
+    ".mp4": lambda h: h[4:8] == b"ftyp",
     ".ogg": lambda h: h[:4] == b"OggS",
     ".flac": lambda h: h[:4] == b"fLaC",
     ".aac": _is_aac,

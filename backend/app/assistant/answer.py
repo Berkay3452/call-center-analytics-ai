@@ -19,6 +19,7 @@ from app.assistant.formatting import MONTHS, format_date, format_try
 from app.assistant.grounding import NOT_FOUND_MESSAGE, AnswerDraft, ground_draft
 from app.assistant.llm import AssistantLLM, AssistantLLMError, load_prompt
 from app.assistant.planner import Plan
+from app.assistant.records import asks_largest, date_range
 from app.assistant.retrieval import Passage
 from app.schemas.assistant import AssistantAnswer, AssistantTool, QuestionType
 from app.security import untrusted
@@ -57,6 +58,7 @@ async def numeric_answer(
     session: AsyncSession | None = None,
     boat: tools.BoatRef | None = None,
     boat_count: int = 0,
+    question: str = "",
 ) -> AssistantAnswer:
     """Hazır aracı çalıştırıp cevabı kodla kurar.
 
@@ -74,12 +76,12 @@ async def numeric_answer(
     else:
         scope = ""
     if plan.tool == AssistantTool.GET_EXPENSE_TOTAL:
-        start, end, label = period_range(plan.period, today)
+        start, end, label = date_range(question, today) or period_range(plan.period, today)
         result = await tools.get_expense_total(
             owner_id, start=start, end=end, boat_id=boat_id, session=session
         )
         if result.item_count == 0:
-            if plan.period == "tumu":
+            if start is None:
                 return not_found(qt, f"Kayıtlarınızda{scope} gider bulamadım.")
             period = label.removesuffix(" döneminde")
             if scope.endswith(" için"):
@@ -89,6 +91,16 @@ async def numeric_answer(
             else:
                 msg = f"{period} için kayıtlı bir gider bulamadım."
             return not_found(qt, msg + NO_EXPENSE_HINT)
+        if asks_largest(question):
+            top = max(result.sources, key=lambda s: _amount(s.excerpt))
+            return AssistantAnswer(
+                answer=(
+                    f"{label}{scope} en yüksek gideriniz {top.excerpt}: {top.title} "
+                    f"({_when(top.date)})."
+                ),
+                question_type=qt,
+                sources=[top],
+            )
         return AssistantAnswer(
             answer=(
                 f"{label}{scope} toplam giderleriniz {format_try(result.total_try)} "
@@ -98,7 +110,7 @@ async def numeric_answer(
             sources=result.sources,
         )
     if plan.tool == AssistantTool.GET_JOB_EXPENSES:
-        start, end, _ = period_range(plan.period, today)
+        start, end, _ = date_range(question, today) or period_range(plan.period, today)
         jobs = await tools.get_job_expenses(
             owner_id, plan.topics, start=start, end=end, boat_id=boat_id, session=session
         )
@@ -170,6 +182,12 @@ async def numeric_answer(
             sources=[src for item in shown for src in item.sources],
         )
     raise ValueError(f"Bilinmeyen araç: {plan.tool}")
+
+
+def _amount(text: str | None) -> float:
+    """ "18.500,00 TL" → 18500.0 (en yüksek gideri seçmek için)."""
+    digits = re.sub(r"[^0-9,]", "", text or "").replace(",", ".")
+    return float(digits or 0)
 
 
 def _when(on: date | None) -> str:

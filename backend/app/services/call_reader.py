@@ -85,6 +85,12 @@ def _build_filter_conditions(
     if filters.request_category:
         conditions.append(latest_analysis.c.request_category == filters.request_category.value)
 
+    if filters.sentiment:
+        conditions.append(latest_analysis.c.sentiment == filters.sentiment.value)
+
+    if filters.complaint is not None:
+        conditions.append(latest_analysis.c.sentiment_complaint.is_(filters.complaint))
+
     if filters.marina and filters.marina.strip():
         conditions.append(Call.marina == filters.marina.strip())
 
