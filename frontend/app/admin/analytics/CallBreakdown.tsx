@@ -172,11 +172,11 @@ export function CallBreakdown({
           ))}
         </Select>
         </div>
-        <button type="button" className={chip(active === null)} onClick={() => setOnly(null)}>
+        <button type="button" aria-pressed={active === null} className={chip(active === null)} onClick={() => setOnly(null)}>
           Tümü ({sorted.reduce((sum, [, list]) => sum + list.length, 0)})
         </button>
         {sorted.map(([label, list]) => (
-          <button key={label} type="button" className={chip(active === label)} onClick={() => setOnly(label)}>
+          <button key={label} type="button" aria-pressed={active === label} className={chip(active === label)} onClick={() => setOnly(label)}>
             {label} ({list.length})
           </button>
         ))}
