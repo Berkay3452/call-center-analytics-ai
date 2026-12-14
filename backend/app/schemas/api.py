@@ -89,6 +89,8 @@ class CallFilters(BaseModel):
     urgency: Urgency | None = None
     request_category: RequestCategory | None = None
     state: CallState | None = None
+    sentiment: Sentiment | None = Field(default=None, description="Müşteri duygusu filtresi.")
+    complaint: bool | None = Field(default=None, description="Yalnızca şikâyetli / şikâyetsiz.")
     status: CrmReviewStatus | None = Field(
         default=None,
         description="CRM inceleme durumu filtresi (bekliyor | onaylandi | reddedildi).",

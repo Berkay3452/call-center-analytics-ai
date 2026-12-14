@@ -96,7 +96,7 @@ def plan_by_rules(question: str) -> Plan | None:
         return Plan(question_type=QuestionType.KAPSAM_DISI)  # başkasının verisi: ret
     period = detect_period(text)
 
-    spent = _has(tokens, "harca", "masraf", "gider", "odeme", "odedi", "fatura")
+    spent = _has(tokens, "harca", "masraf", "gider", "odeme", "odedi", "fatura", "pahali")
     if mentions_topic(tokens) and (
         spent
         or ("ne kadar" in text and _has(tokens, "ucret", "tutar", "tuttu", "fiyat", "maliyet"))

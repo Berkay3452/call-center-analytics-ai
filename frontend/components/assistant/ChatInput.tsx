@@ -71,7 +71,7 @@ export function ChatInput({
         placeholder={placeholder}
         disabled={!hydrated || disabled}
         maxLength={MAX_QUESTION_LENGTH}
-        className="max-h-[140px] min-h-[38px] min-w-0 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none disabled:opacity-50"
+        className="max-h-[140px] min-h-[38px] min-w-0 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus-visible:shadow-none! disabled:opacity-50"
       />
       {text.length > MAX_QUESTION_LENGTH * 0.8 && (
         <span className="self-center text-xs text-slate-500" aria-live="polite">

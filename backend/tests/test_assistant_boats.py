@@ -134,3 +134,12 @@ def test_without_boat_name_strips_name_and_suffix() -> None:
     assert without_boat_name("Yelkovan'ın motor yağı?", boat) == "teknem motor yağı?"
     assert without_boat_name("Yelkovan motor yağı?", boat) == "teknem motor yağı?"
     assert without_boat_name("Motor yağı?", None) == "Motor yağı?"
+
+
+@pytest.mark.parametrize("question", ["yakomozun modeli ve yılı nedir?", "yakmozun modeli nedir?"])
+def test_own_boat_name_with_typo_is_still_matched(question: str) -> None:
+    own = [BoatRef(id="1", name="Rüzgar"), BoatRef(id="2", name="Yakamoz")]
+
+    match = resolve_boat(question, own, set())
+
+    assert match.boat is not None and match.boat.name == "Yakamoz"

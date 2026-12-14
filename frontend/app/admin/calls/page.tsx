@@ -33,6 +33,7 @@ import { CallsFilterBar } from "@/components/CallsFilterBar";
 import { Pagination } from "@/components/Pagination";
 import { EmptyState } from "@/components/EmptyState";
 import type { CallQueryFilters } from "@/lib/api/client";
+import { dateRangeFor } from "@/lib/date-range";
 import { clampPageSize, lastPageIfOutOfRange, listUrl } from "@/lib/list-query";
 
 export const metadata = { title: "Çağrılar | Miço Usta" };
@@ -78,6 +79,9 @@ interface CallsPageProps {
     request_category?: string;
     state?: string;
     marina?: string;
+    sentiment?: string;
+    complaint?: string;
+    range?: string;
     date_from?: string;
     date_to?: string;
   }>;
@@ -94,9 +98,12 @@ export default async function CallsPage({ searchParams }: CallsPageProps) {
     request_category: params?.request_category?.trim() || undefined,
     state: params?.state?.trim() || undefined,
     marina: params?.marina?.trim() || undefined,
+    sentiment: params?.sentiment?.trim() || undefined,
+    complaint: params?.complaint?.trim() || undefined,
     date_from: params?.date_from?.trim() || undefined,
     date_to: params?.date_to?.trim() || undefined,
   };
+  const range = params?.range?.trim();
 
   const hasActiveFilters = Boolean(
     queryFilters.q ||
@@ -105,11 +112,18 @@ export default async function CallsPage({ searchParams }: CallsPageProps) {
       queryFilters.request_category ||
       queryFilters.state ||
       queryFilters.marina ||
+      queryFilters.sentiment ||
+      queryFilters.complaint ||
       queryFilters.date_from ||
-      queryFilters.date_to,
+      queryFilters.date_to ||
+      range,
   );
 
-  const suspenseKey = JSON.stringify(queryFilters);
+  // Yönlendirmede hazır aralık seçimi korunur (tarihlere çevrilmiş hâli adrese yazılmaz).
+  const urlFilters = range
+    ? { ...queryFilters, date_from: undefined, date_to: undefined, range }
+    : queryFilters;
+  const suspenseKey = JSON.stringify(urlFilters);
 
   return (
     <div className="space-y-6">
@@ -124,11 +138,11 @@ export default async function CallsPage({ searchParams }: CallsPageProps) {
       />
 
       {/* Arama ve Filtre Kontrolleri (#108) */}
-      <CallsFilterBar compact showCallType={false} />
+      <CallsFilterBar compact showCallType={false} showDateRange showSentiment />
 
       {/* Çağrı Listesi Tablosu ve Sayfalama */}
       <Suspense key={suspenseKey} fallback={<CallsTableSkeleton />}>
-        <CallsListContent filters={queryFilters} hasActiveFilters={hasActiveFilters} />
+        <CallsListContent filters={queryFilters} range={range} urlFilters={urlFilters} hasActiveFilters={hasActiveFilters} />
       </Suspense>
     </div>
   );
@@ -136,12 +150,18 @@ export default async function CallsPage({ searchParams }: CallsPageProps) {
 
 async function CallsListContent({
   filters,
+  range,
+  urlFilters,
   hasActiveFilters,
 }: {
   filters: CallQueryFilters;
+  range?: string;
+  urlFilters: CallQueryFilters;
   hasActiveFilters: boolean;
 }) {
   await connection();
+  // "Şimdi"ye bağlı tarih hesabı istek anında yapılır (ön üretimde Date.now kullanılamaz).
+  if (range) filters = { ...filters, ...dateRangeFor(range) };
   let calls: Call[] = [];
   let total = 0;
   let page = filters.page ?? 1;
@@ -160,7 +180,7 @@ async function CallsListContent({
 
   // Aralık dışı sayfa (kayıt var ama bu sayfa boş): son sayfaya git, "kayıt yok" deme.
   const lastPage = errorMsg ? null : lastPageIfOutOfRange(calls.length, total, page, pageSize);
-  if (lastPage !== null) redirect(listUrl("/admin/calls", filters, lastPage));
+  if (lastPage !== null) redirect(listUrl("/admin/calls", urlFilters, lastPage));
 
   if (errorMsg) {
     return (

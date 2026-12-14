@@ -48,3 +48,9 @@ Thumbs.db
 
 # --- Yerel, git dışı gizli dosyalar (seed parolaları vb., #278) ---
 backend/.local/
+
+# --- Agent worktree ---
+.claude
+
+# --- Claude MCPs ---
+.playwright-mcp

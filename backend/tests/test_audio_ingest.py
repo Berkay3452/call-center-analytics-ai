@@ -35,7 +35,7 @@ def test_same_audio_twice_gives_same_file(tmp_path: Path) -> None:
     assert len(list(tmp_path.iterdir())) == 1
 
 
-@pytest.mark.parametrize("name", ["notlar.pdf", "ses", None, "video.mp4"])
+@pytest.mark.parametrize("name", ["notlar.pdf", "ses", None, "video.avi"])
 def test_unsupported_extensions_are_rejected(tmp_path: Path, name: str | None) -> None:
     with pytest.raises(UnsupportedAudioError):
         store_audio(io.BytesIO(b"abc"), name, tmp_path, max_bytes=100)

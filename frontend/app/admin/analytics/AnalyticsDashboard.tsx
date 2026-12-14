@@ -29,37 +29,28 @@ import {
   type Sentiment,
   type Urgency,
 } from "@/lib/types";
+import { DATE_RANGE_OPTIONS, dateRangeFor } from "@/lib/date-range";
+import { CallBreakdown } from "./CallBreakdown";
 
-// Tarih aralığı opsiyonları (Sentetik seed verileri 5-13 Ekim 2026 arasındadır)
-const DATE_RANGE_OPTIONS = [
-  { value: "30", label: "Son 30 gün" },
-  { value: "oct2026", label: "Ekim 2026" },
-  { value: "7", label: "Son 7 gün" },
-  { value: "90", label: "Son 3 ay" },
-  { value: "365", label: "Son 1 yıl" },
-];
+const REFRESH_MS = 15_000;
 
-/** Belirtilen aralık anahtarına göre ISO tarih aralığı (date_from, date_to) üretir. */
-function getDateRange(rangeKey: string): { date_from?: string; date_to?: string } {
-  if (rangeKey === "oct2026") {
-    return {
-      date_from: "2026-10-01",
-      date_to: "2026-10-31",
-    };
-  }
-
-  const days = parseInt(rangeKey, 10);
-  if (isNaN(days) || days <= 0) return {};
-
-  const end = new Date();
-  const start = new Date();
-  start.setDate(end.getDate() - (days - 1));
-
-  const format = (d: Date) => d.toISOString().split("T")[0];
-  return {
-    date_from: format(start),
-    date_to: format(end),
-  };
+/** Uzun dönemlerde günlük sütunlar okunmaz olur: haftalık ya da aylık topla. */
+function bucketCalls(daily: { day: string; count: number }[]) {
+  const unit = daily.length > 90 ? "ay" : daily.length > 45 ? "hafta" : "gün";
+  if (unit === "gün") return { unit, buckets: daily.map((d) => ({ ...d, label: formatDayLabel(d.day) })) };
+  const buckets: { day: string; count: number; label: string }[] = [];
+  daily.forEach((d, i) => {
+    const startsNew = unit === "hafta" ? i % 7 === 0 : i === 0 || d.day.slice(0, 7) !== daily[i - 1].day.slice(0, 7);
+    if (startsNew) {
+      const label =
+        unit === "hafta"
+          ? formatDayLabel(d.day)
+          : new Date(d.day).toLocaleDateString("tr-TR", { month: "short", year: "2-digit" });
+      buckets.push({ day: d.day, count: 0, label });
+    }
+    buckets[buckets.length - 1].count += d.count;
+  });
+  return { unit, buckets };
 }
 
 /** Tarih dizesini Türkçe gün ve ay formatına dönüştürür (örn: "06 Eki"). */
@@ -73,7 +64,7 @@ export default function AnalyticsDashboard() {
   const [data, setData] = useState<KpiSummary | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<{ message: string; code?: string; requestId?: string | null } | null>(null);
-  const [dateRange, setDateRange] = useState<string>("oct2026");
+  const [dateRange, setDateRange] = useState<string>("180");
   const [selectedMarina, setSelectedMarina] = useState<string>("all");
   const [reloadKey, setReloadKey] = useState<number>(0);
 
@@ -95,10 +86,18 @@ export default function AnalyticsDashboard() {
     setSelectedMarina(newMarina);
   };
 
+  // Yeni analiz edilen çağrılar sayfayı yenilemeden görünsün (yükleniyor iskeleti gösterilmez).
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") setReloadKey((k) => k + 1);
+    }, REFRESH_MS);
+    return () => clearInterval(timer);
+  }, []);
+
   useEffect(() => {
     let ignore = false;
     const filter = {
-      ...getDateRange(dateRange),
+      ...dateRangeFor(dateRange),
       ...(selectedMarina !== "all" ? { marina: selectedMarina } : {}),
     };
 
@@ -138,7 +137,8 @@ export default function AnalyticsDashboard() {
     };
   }, [dateRange, selectedMarina, reloadKey]);
 
-  const dailyCalls = data?.daily_calls ?? [];
+  const period = dateRangeFor(dateRange);
+  const { unit: bucketUnit, buckets: dailyCalls } = bucketCalls(data?.daily_calls ?? []);
   const maxDailyCount = Math.max(...dailyCalls.map((d) => d.count), 1);
 
   const categoryRows: DistributionRow[] = (
@@ -349,9 +349,9 @@ export default function AnalyticsDashboard() {
             <DistributionDonut title="Müşteri Duygusu" rows={sentimentRows} emptyText="Duygu analizi yapılmış çağrı yok (analiz edilmedi)" />
             <DistributionDonut title="En Yoğun Marinalar" rows={marinaRows} emptyText="Marina verisi bulunmuyor" />
             <DistributionDonut title="Satış Kaçırma Sebepleri" rows={lossRows} emptyText="Kayıp satış kaydı bulunmuyor" />
-            <Card className="min-w-0 md:col-span-2">
+            <Card className="min-w-0 self-stretch">
               <CardHeader
-                title="Günlük Çağrı Sayısı Trendi"
+                title={`Çağrı Sayısı Trendi (${bucketUnit === "gün" ? "günlük" : bucketUnit === "hafta" ? "haftalık" : "aylık"})`}
                 description={`Dönem: ${data.period_start} — ${data.period_end}`}
               />
               {dailyCalls.length === 0 ? (
@@ -384,7 +384,7 @@ export default function AnalyticsDashboard() {
                           />
                         </div>
                         <span className="max-w-full truncate text-[11px] text-slate-500">
-                          {formatDayLabel(day.day)}
+                          {day.label}
                         </span>
                       </div>
                     );
@@ -393,6 +393,12 @@ export default function AnalyticsDashboard() {
               )}
             </Card>
           </div>
+          <CallBreakdown
+            dateFrom={period.date_from}
+            dateTo={period.date_to}
+            marina={selectedMarina !== "all" ? selectedMarina : undefined}
+            refreshKey={reloadKey}
+          />
         </div>
       )}
     </div>

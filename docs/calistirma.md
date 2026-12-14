@@ -36,9 +36,9 @@ Copy-Item .env.example .env.local
 uv run python -m scripts.dev
 ```
 
-Bu komut sırayla, zaten hazır olanı atlayarak şunları yapar: Docker Desktop kapalıysa açar; PostgreSQL, Redis ve embedding servisini (bge-m3) başlatır; migration'ı çalıştırır; seed ses dosyalarını üretir (Piper, ilk seferde ~90 sn ve ~60 MB model); veritabanı boşsa seed'ler; arama indeksini doldurur; Celery işçisini arka planda açar (günlük: `backend/storage/logs/celery.log`) ve en sonda API'yi açar. Ctrl+C API'yi ve Celery'yi birlikte kapatır. İlk çalıştırma birkaç dakika sürebilir (embedding modeli ~2,3 GB iner); sonraki açılışlar birkaç saniyedir.
+Bu komut sırayla, zaten hazır olanı atlayarak şunları yapar: Docker Desktop kapalıysa açar; PostgreSQL ve Redis'i başlatır (embedding yalnızca `--rag` ile); migration'ı çalıştırır; seed ses dosyalarını üretir (Piper, ilk seferde ~90 sn ve ~60 MB model); veritabanı boşsa seed'ler; arama indeksini doldurur; Celery işçisini arka planda açar (günlük: `backend/storage/logs/celery.log`) ve en sonda API'yi açar. Ctrl+C API'yi ve Celery'yi birlikte kapatır. İlk çalıştırma birkaç dakika sürebilir (embedding modeli ~2,3 GB iner); sonraki açılışlar birkaç saniyedir.
 
-Seçenekler: `--no-rag` (embedding servisini açma), `--no-audio` (seed seslerini üretme), `--no-celery`, `--skip-docker` (altyapı zaten hazır), `--reset-db` (veritabanını sıfırdan seed'le).
+Embedding servisi (Miço AI araması) varsayılan olarak açılmaz. Seçenekler: `--rag` (embedding servisini aç ve bekle), `--no-rag` (arama indeksini atla), `--no-audio` (seed seslerini üretme), `--no-celery`, `--skip-docker` (altyapı zaten hazır), `--reset-db` (veritabanını sıfırdan seed'le).
 
 **Terminal 2: frontend** (`frontend/` klasöründe)
 

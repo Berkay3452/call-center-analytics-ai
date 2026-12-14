@@ -13,7 +13,21 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.agents.grounding import normalize
 from app.assistant import injection, safety, tools
 from app.assistant.answer import general_answer, history_answer, numeric_answer
-from app.assistant.boats import foreign_boat_reply, resolve_boat
+from app.assistant.boats import (
+    boat_info_reply,
+    boat_switch_question,
+    foreign_boat_reply,
+    resolve_boat,
+)
+from app.assistant.formatting import format_date
+from app.assistant.knowledge import (
+    asks_call_history,
+    asks_package_advice,
+    call_history_reply,
+    knowledge_reply,
+    package_advice_reply,
+    saving_reply,
+)
 from app.assistant.llm import AssistantLLM, AssistantOutputInvalidError
 from app.assistant.planner import (
     mentions_topic,
@@ -21,6 +35,7 @@ from app.assistant.planner import (
     plan_question,
     smalltalk_reply,
 )
+from app.assistant.records import emergency_reply, records_intent, records_reply
 from app.assistant.retrieval import search_boat_notes
 from app.assistant.rewrite import standalone_question
 from app.domain.audit import AuditAction, AuditActorRole, AuditOutcome
@@ -186,8 +201,16 @@ async def _answer_question(
             question_type=QuestionType.KAPSAM_DISI,
         )
 
-    question = await standalone_question(question_text, request.history, llm)
+    # Acil durum (su alma, yangın, yakıt kaçağı): beklemeden sabit güvenlik yönergesi.
+    if (urgent := emergency_reply(question_text)) is not None:
+        log.info("assistant.emergency")
+        return AssistantAnswer(answer=urgent, question_type=QuestionType.GENEL_SOHBET)
+
     own_boats = await tools.owner_boats(request.owner_id, session=session)
+    asked = [turn.content for turn in request.history if turn.role == "user"]
+    question = boat_switch_question(question_text, asked, own_boats)
+    if question is None:
+        question = await standalone_question(question_text, request.history, llm)
     match = resolve_boat(
         question, own_boats, await tools.other_boat_names(request.owner_id, session=session)
     )
@@ -197,6 +220,35 @@ async def _answer_question(
         return AssistantAnswer(
             answer=foreign_boat_reply(own_boats), question_type=QuestionType.KAPSAM_DISI
         )
+    if (info := boat_info_reply(question, own_boats, match.boat)) is not None:
+        log.info("assistant.boat_info")
+        return AssistantAnswer(answer=info, question_type=QuestionType.GENEL_SOHBET)
+    if asks_package_advice(question):
+        log.info("assistant.package_advice")
+        pkg = await tools.get_remaining_package(request.owner_id, session=session)
+        advice = (
+            package_advice_reply(pkg.plan, pkg.total, pkg.remaining, format_date(pkg.ends_on))
+            if pkg
+            else package_advice_reply(None)
+        )
+        return AssistantAnswer(
+            answer=advice,
+            question_type=QuestionType.SAYISAL,
+            sources=pkg.sources if pkg else [],
+        )
+    if (tips := saving_reply(question)) is not None:
+        return AssistantAnswer(answer=tips, question_type=QuestionType.GENEL_SOHBET)
+    if asks_call_history(question):
+        log.info("assistant.call_history")
+        history = await call_history_reply(request.owner_id, match.boat, session=session)
+        return AssistantAnswer(answer=history, question_type=QuestionType.SAYISAL)
+    if (known := knowledge_reply(question)) is not None:
+        log.info("assistant.knowledge")
+        return AssistantAnswer(answer=known, question_type=QuestionType.GENEL_SOHBET)
+    if plan_by_rules(question) is None and (intent := records_intent(question)) is not None:
+        log.info("assistant.records", intent=intent)
+        text, sources = await records_reply(intent, request.owner_id, match.boat, session=session)
+        return AssistantAnswer(answer=text, question_type=QuestionType.SAYISAL, sources=sources)
     try:
         plan = await plan_question(question, llm)
     except AssistantOutputInvalidError as exc:
@@ -227,6 +279,7 @@ async def _answer_question(
             session=session,
             boat=match.boat,
             boat_count=len(own_boats),
+            question=question,
         )
     passages = await search_boat_notes(
         request.owner_id,

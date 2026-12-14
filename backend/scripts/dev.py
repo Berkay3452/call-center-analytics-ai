@@ -5,7 +5,8 @@
 Sırayla (zaten hazır olanı atlayarak):
 1. `.env` yoksa `.env.example`'dan oluşturur; eksik LLM anahtarını uyarır.
 2. Docker Desktop kapalıysa açar, hazır olana kadar bekler.
-3. `docker compose up -d`: PostgreSQL, Redis ve embedding servisi (bge-m3).
+3. `docker compose up -d`: PostgreSQL ve Redis. Embedding servisi (bge-m3, yalnızca Miço AI
+   araması) yalnızca `--rag` ile açılır ve beklenir.
 4. Migration (`alembic upgrade head`).
 5. Seed ses dosyaları yoksa üretir (Piper); veritabanı boşsa (veya ses yeni üretildiyse) seed'ler.
 6. Vektörü olmayan RAG parçalarını indeksler.
@@ -274,6 +275,14 @@ def wait_embeddings() -> bool:
     return ok
 
 
+def embeddings_up() -> bool:
+    """Embedding servisi şu an ayakta mı (beklemeden tek yoklama)."""
+    from app.core.config import get_settings
+
+    settings = get_settings()
+    return settings.embedding_provider != "tei" or http_ok(f"{settings.tei_url}/health")
+
+
 def check_reranker() -> None:
     """Reranker servisini kısaca bekler; hazır değilse uyarır (arama RRF sırasıyla çalışır)."""
     from app.core.config import get_settings
@@ -382,7 +391,10 @@ def banner() -> None:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Backend geliştirme ortamını tek komutla açar.")
-    parser.add_argument("--no-rag", action="store_true", help="Embedding servisini (bge-m3) açma.")
+    parser.add_argument(
+        "--rag", action="store_true", help="Embedding servisini (bge-m3, Miço AI) aç ve bekle."
+    )
+    parser.add_argument("--no-rag", action="store_true", help="Arama indeksini atla.")
     parser.add_argument("--no-audio", action="store_true", help="Seed seslerini üretme.")
     parser.add_argument("--no-celery", action="store_true", help="Celery işçisini açma.")
     parser.add_argument(
@@ -410,8 +422,9 @@ def main(argv: list[str] | None = None) -> None:
     embeddings_ready = False
     if not args.skip_docker:
         docker = ensure_docker()
-        start_infrastructure(docker, rag=not args.no_rag)
-        if not args.no_rag:
+        rag = args.rag and not args.no_rag
+        start_infrastructure(docker, rag=rag)
+        if rag:
             embeddings_ready = wait_embeddings()
             check_reranker()
     migrate()
@@ -422,6 +435,8 @@ def main(argv: list[str] | None = None) -> None:
     else:
         prepare_data(audio=not args.no_audio)
     if not args.no_rag:
+        # Kullanıcı embedding konteynerini elle açtıysa beklemeden indekslenir.
+        embeddings_ready = embeddings_ready or embeddings_up()
         index_rag(embeddings_ready=embeddings_ready)
 
     celery = [] if args.no_celery else start_celery()

@@ -32,6 +32,7 @@ const ALLOWED_AUDIO_EXTENSIONS = [
   "wav",
   "mp3",
   "m4a",
+  "mp4",
   "ogg",
   "flac",
   "aac",
@@ -132,7 +133,7 @@ function resolveServerError(err: unknown): {
     if (err.status === 415) {
       return {
         message: withRequestId(
-          "Bu dosya biçimi desteklenmiyor. WAV, MP3, M4A, OGG, FLAC, AAC veya WEBM biçiminde bir ses dosyası seçin.",
+          "Bu dosya biçimi desteklenmiyor. WAV, MP3, M4A, MP4, OGG, FLAC, AAC veya WEBM biçiminde bir kayıt seçin.",
           err.requestId,
         ),
       };
@@ -764,7 +765,7 @@ function CallUploadContent() {
                       <span className="underline">dosya seçin</span>
                     </p>
                     <p className="mt-1 text-sm text-slate-500">
-                      WAV, MP3, M4A, OGG, FLAC, AAC, WEBM — en fazla 25 MB
+                      WAV, MP3, M4A, MP4, OGG, FLAC, AAC, WEBM — en fazla 25 MB
                     </p>
                   </>
                 )}

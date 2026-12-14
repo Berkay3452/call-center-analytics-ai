@@ -34,12 +34,13 @@ class UnsupportedAudioError(AppError):
     code = "unsupported_media_type"
 
 
-ALLOWED_EXTENSIONS = frozenset({".wav", ".mp3", ".m4a", ".ogg", ".flac", ".aac", ".webm"})
+ALLOWED_EXTENSIONS = frozenset({".wav", ".mp3", ".m4a", ".mp4", ".ogg", ".flac", ".aac", ".webm"})
 
 AUDIO_MEDIA_TYPES: dict[str, str] = {
     ".wav": "audio/wav",
     ".mp3": "audio/mpeg",
     ".m4a": "audio/mp4",
+    ".mp4": "audio/mp4",  # videolu kayıt: yalnızca ses akışı işlenir ve oynatılır
     ".ogg": "audio/ogg",
     ".flac": "audio/flac",
     ".aac": "audio/aac",

@@ -119,6 +119,15 @@ def split_stereo(path: Path) -> tuple[Any, Any]:
     return left, right
 
 
+def channels_identical(path: Path) -> bool:
+    """İki kanal (kodlama gürültüsü dışında) aynı sesi mi taşıyor?"""
+    import numpy as np
+
+    left, right = split_stereo(path)
+    level = float(np.abs(left).mean() + np.abs(right).mean()) / 2
+    return level == 0 or float(np.abs(left - right).mean()) < 0.05 * level
+
+
 def write_wav(samples: Any, path: Path) -> None:
     """float32 [-1, 1] diziyi 16 bit mono WAV olarak yazar (API sağlayıcılarına göndermek için)."""
     import numpy as np
@@ -181,6 +190,15 @@ async def transcribe_call(
 
     if layout != "mono" and await asyncio.to_thread(audio_channels, audio_path) < 2:
         log.warning("stt.mono_audio_with_stereo_layout", file=audio_path.name)
+        layout = "mono"
+
+    if (
+        layout != "mono"
+        and audio_path.suffix.lower() != ".wav"
+        and await asyncio.to_thread(channels_identical, audio_path)
+    ):
+        # Telefon ve video kayıtlarında iki kanal çoğu kez aynıdır: ayırmak metni ikiler.
+        log.info("stt.dual_mono_audio", file=audio_path.name)
         layout = "mono"
 
     if layout == "mono":
