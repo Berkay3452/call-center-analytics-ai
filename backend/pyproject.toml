@@ -9,7 +9,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     # Web katmanı
     "fastapi>=0.142,<0.166",
-    "uvicorn[standard]~=0.54.0",
+    "uvicorn[standard]>=0.54,<0.57",
     "sse-starlette~=3.5",
     # Doğrulama ve ayarlar
     "pydantic~=2.13",
