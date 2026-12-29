@@ -50,7 +50,7 @@ Frontend `http://localhost:3000` adresinde açılır. Gerçek backend'e bağlı 
 
 > Başlatıcı yalnızca geliştirme içindir; üretimde API Docker, migration veya seed ile ilgilenmez.
 
-### Docker ile tek komutla tüm sistemi çalıştırma (Demo & Sunum #120)
+### Docker ile tek komutla tüm sistemi çalıştırma (Demo #120)
 
 Makinede Node.js veya Python kurulu olmadan, tek bir komutla tüm yığını (PostgreSQL, Redis, Init/Migration, FastAPI Backend, Celery İşçisi ve Next.js Frontend) konteynerler üzerinde ayağa kaldırmak için:
 

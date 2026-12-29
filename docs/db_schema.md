@@ -5,7 +5,7 @@
 **Uygulama:** modeller `backend/app/db/models/`, migration `backend/migrations/versions/` (#6). Bu belge ile modeller arasındaki fark testlerle yakalanır (`tests/test_db_schema.py`).
 
 > Sütun adları **İngilizce**, açıklamalar **Türkçe**'dir.
-> 🔶 işaretli tablolar **dış kaynak**tır — Miço Usta'nın gerçek şeması hocadan alınca değişebilir.
+> 🔶 işaretli tablolar **dış kaynak**tır — Miço Usta'nın gerçek şeması alınınca değişebilir.
 
 ---
 
@@ -642,7 +642,7 @@ Tekne sahibi hesapları (#278, #368): her müşterinin en fazla bir hesabı olur
 
 ## 4. Tablolar — Grup 2: Miço Usta (🔶 Dış Kaynak)
 
-> **⚠️ Bu tablolar varsayımdır.** Gerçek şema hocadan alınca güncellenecektir.
+> **⚠️ Bu tablolar varsayımdır.** Gerçek şema alınınca güncellenecektir.
 > Şimdilik sentetik veriye (#23) uygun tasarlanmıştır.
 > AI servisi bu tabloları **yalnızca okur**, yazmaz.
 > **İstisna (#382, #383):** kaydol ucu `customers`'a, tekne ekleme ucu `boats`'a satır yazar (şema değişmez); diğer tablolar yalnızca okunur.

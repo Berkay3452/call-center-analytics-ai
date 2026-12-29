@@ -62,7 +62,6 @@ Kullanıcılar (admin ve tekne sahibi) Next.js arayüzünü kullanır. Arayüz, 
 | ![ER](docs/diagrams/er_diagram.png) | Veritabanı ER diyagramı (18 tablo) |
 | ![Güvenlik katmanı](docs/diagrams/S0_guvenlik_katmani_mimarisi.png) | Güvenlik katmanı mimarisi; beş perspektifin şemaları ve ayrıntısı: [`docs/guvenlik_mimarisi.md`](docs/guvenlik_mimarisi.md) |
 
-Ayrıntılı mimari, kararlar ve mevcut durum: [`Sistem_mimarisi_v7.1.md`](Sistem_mimarisi_v7.1.md).
 
 ## Teknolojiler
 
@@ -223,7 +222,6 @@ Sentetik veri üzerinde, gerçek LLM ile (ayrıntılar `docs/` altında):
 
 | Belge | İçerik |
 |---|---|
-| [`Sistem_mimarisi_v7.1.md`](Sistem_mimarisi_v7.1.md) | Mimari, kararlar, güvenlik katmanı, mevcut durum (v7.1) |
 | [`docs/db_schema.md`](docs/db_schema.md) | Veritabanı şeması ve ER diyagramı |
 | [`docs/api.md`](docs/api.md) | API sözleşmesi |
 | [`docs/enums.md`](docs/enums.md) | Alan değer listeleri |
@@ -235,4 +233,3 @@ Sentetik veri üzerinde, gerçek LLM ile (ayrıntılar `docs/` altında):
 | [`docs/guvenlik_mimarisi.md`](docs/guvenlik_mimarisi.md), [`docs/guvenlik_testi.md`](docs/guvenlik_testi.md), [`docs/kisisel_veri_envanteri.md`](docs/kisisel_veri_envanteri.md) | Güvenlik katmanı, saldırı testleri, kişisel veri envanteri |
 | [`docs/calistirma.md`](docs/calistirma.md) | Çalıştırma rehberi ve sorun giderme |
 | [`docs/canliya_alma.md`](docs/canliya_alma.md) | Canlıya alma rehberi |
-| [`docs/ekip_test_senaryosu.md`](docs/ekip_test_senaryosu.md) | Ekip içi test senaryosu (Miço AI örnek soruları: [`docs/test_senaryosu.md`](docs/test_senaryosu.md)) |

@@ -22,7 +22,7 @@ export const mockSeedCalls: CallListItem[] = [
     "loss_reason": null,
     "sentiment": "olumlu",
     "complaint": false,
-    "summary": "Hocanın örnek senaryosu. Yarın talebi ve cumartesi denize çıkış nedeniyle aciliyet yüksek. Motor devir sorunu: makine."
+    "summary": "Örnek senaryo. Yarın talebi ve cumartesi denize çıkış nedeniyle aciliyet yüksek. Motor devir sorunu: makine."
   },
   {
     "id": "22222222-2222-4222-8222-222222222222",

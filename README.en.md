@@ -64,7 +64,6 @@ Users (admin and boat owner) use the Next.js interface. It calls the Python AI s
 | ![ER](docs/diagrams/er_diagram.png) | Database ER diagram (18 tables) |
 | ![Security layer](docs/diagrams/S0_guvenlik_katmani_mimarisi.png) | Security-layer architecture; the five perspectives' diagrams and details: [`docs/guvenlik_mimarisi.md`](docs/guvenlik_mimarisi.md) (Turkish) |
 
-Detailed architecture, decisions and current status: [`Sistem_mimarisi_v7.1.md`](Sistem_mimarisi_v7.1.md) (Turkish).
 
 ## Tech stack
 
@@ -227,7 +226,6 @@ All documents below are in Turkish.
 
 | Document | Content |
 |---|---|
-| [`Sistem_mimarisi_v7.1.md`](Sistem_mimarisi_v7.1.md) | Architecture, decisions, security layer, current status (v7.1) |
 | [`docs/db_schema.md`](docs/db_schema.md) | Database schema and ER diagram |
 | [`docs/api.md`](docs/api.md) | API contract |
 | [`docs/enums.md`](docs/enums.md) | Field value lists |
@@ -239,4 +237,3 @@ All documents below are in Turkish.
 | [`docs/guvenlik_mimarisi.md`](docs/guvenlik_mimarisi.md), [`docs/guvenlik_testi.md`](docs/guvenlik_testi.md), [`docs/kisisel_veri_envanteri.md`](docs/kisisel_veri_envanteri.md) | Security layer, attack tests, personal-data inventory |
 | [`docs/calistirma.md`](docs/calistirma.md) | Run guide and troubleshooting |
 | [`docs/canliya_alma.md`](docs/canliya_alma.md) | Deployment guide |
-| [`docs/ekip_test_senaryosu.md`](docs/ekip_test_senaryosu.md) | Team test scenario (Miço AI sample questions: [`docs/test_senaryosu.md`](docs/test_senaryosu.md)) |

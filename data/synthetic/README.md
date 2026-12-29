@@ -64,7 +64,7 @@ Değerler `backend/app/domain/enums.py` ile birebir aynıdır; kategori ve sonra
 | Talep kategorisi | sekiz kategorinin hepsi (+ iş konuşulmayan çağrılarda `null`) |
 | Aciliyet | dört seviyenin hepsi |
 
-`call_001`, hocanın örnek senaryosudur (Tuzla Marina, motor devir sorunu).
+`call_001`, örnek senaryodur (Tuzla Marina, motor devir sorunu).
 
 ## Kümeler (`split`, `calls_meta.json`)
 

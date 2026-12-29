@@ -52,7 +52,7 @@ Miço Usta'nın mevcut panelleri (Gösterge Paneli, Servis Emirleri, Tekne Sahib
     - Ayrıştırılmış konuşma balonları: Müşteri (Tekne Sahibi) ve Miço Usta Temsilcisi diyalogları.
     - **Özetleme Agent'ı özeti:** En fazla 3 cümlelik Türkçe özet ve en fazla 3 anahtar madde (`CallSummary`).
   - **Sağ Panel (7 Alanlı CRM Servis Emri):**
-    - Hocanın şart koştuğu ve `backend/app/schemas/analysis.py` (`CrmExtraction`) ile tanımlanan **7 Temel CRM Alanı**:
+    - İstenen ve `backend/app/schemas/analysis.py` (`CrmExtraction`) ile tanımlanan **7 Temel CRM Alanı**:
       1. `request_category` (Müşteri Talebi): *Makine*
       2. `location` (Marina / Lokasyon): *Kalamış Marina İskele C-12*
       3. `problem` (Problem Tanımı): *Ana makine devir almıyor, sintine su seviyesi alarmı aktif*

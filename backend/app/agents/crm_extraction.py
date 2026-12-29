@@ -1,7 +1,7 @@
 """CRM Bilgi Çıkarım Agent'ı (#18).
 
 Görüşmeden CRM kaydı önerisinin 7 alanını çıkarır: müşteri talebi, lokasyon, problem, hizmet
-biçimi, aciliyet, potansiyel iş, sonraki aksiyon. Hocanın "çağrıdan CRM kaydı" işinin kalbidir.
+biçimi, aciliyet, potansiyel iş, sonraki aksiyon. "Çağrıdan CRM kaydı" işinin kalbidir.
 """
 
 from typing import ClassVar

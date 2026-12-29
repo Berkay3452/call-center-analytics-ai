@@ -39,7 +39,7 @@ MARINAS: list[dict[str, str]] = [
 ]
 
 # İlk 10 müşteri ve tekne, Berkay'ın `data/synthetic/calls_meta.json` dosyasıyla birebir eşleşir.
-# `call_001` hocanın örnek senaryosudur (Tuzla Marina, Rüzgar, motor devir sorunu).
+# `call_001` örnek senaryodur (Tuzla Marina, Rüzgar, motor devir sorunu).
 ANCHOR_CUSTOMERS_AND_BOATS: list[dict[str, Any]] = [
     {
         "customer_code": "cust_001",

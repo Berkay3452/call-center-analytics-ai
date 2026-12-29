@@ -54,7 +54,7 @@ def test_every_enum_member_has_turkish_label() -> None:
     assert missing == []
 
 
-# --- Hocanın örnek senaryosu ----------------------------------------------------------------
+# --- Örnek senaryo ----------------------------------------------------------------
 
 
 def test_example_json_matches_schema() -> None:

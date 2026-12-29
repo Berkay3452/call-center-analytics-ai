@@ -26,7 +26,7 @@ Sistemin bileşenleri:
 * **Redis:** Google Cloud Memorystore for Redis veya Upstash Serverless Redis.
 * **Avantajları:** Düşük ilk maliyet, sunucu bakımı gerektirmemesi, otomatik SSL, Google IAM ve Secret Manager entegrasyonu.
 
-### Seçenek B: Compute Engine VM (Tek Sunucuda Docker Compose / Demo & Sunum)
+### Seçenek B: Compute Engine VM (Tek Sunucuda Docker Compose / Demo)
 
 * **Yapılandırma:** GCP üzerinde tek bir Ubuntu VM (`e2-standard-4`, 4 vCPU, 16 GB RAM, 50 GB SSD).
 * **Dağıtım:** `infra/docker-compose.yml` (`--profile app`) ile sistem tek komutla VM üzerinde ayağa kaldırılır; Nginx veya Caddy ters vekil (reverse proxy) ile Let's Encrypt SSL sertifikası sağlanır.

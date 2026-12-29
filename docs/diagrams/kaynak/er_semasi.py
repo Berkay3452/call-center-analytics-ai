@@ -3,7 +3,7 @@
 İki adım (modeller Python 3.12 + bağımlılık ister, çizim yalnızca matplotlib):
   1. Tablo bilgisini modellerden çıkar (backend/ klasöründen):
          PYTHONPATH=. uv run --no-sync python ../docs/diagrams/kaynak/er_semasi.py --dump
-     -> docs/diagrams/kaynak/er_tablolar.json  (backend/tests/test_docs_consistency.py modellerle
+     -> docs/diagrams/kaynak/er_tablolar.json  (modellerle
         farkı yakalar; model değişince bu adım unutulursa test kırılır)
   2. Çiz (matplotlib olan herhangi bir Python ile, depo kökünden):
          python docs/diagrams/kaynak/er_semasi.py

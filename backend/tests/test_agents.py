@@ -44,7 +44,7 @@ from app.domain.enums import (
 from app.schemas.analysis import CrmExtraction
 from tests.llm_fakes import scripted
 
-# Hocanın örnek senaryosu (Sistem mimarisi v4 §6.1).
+# Örnek senaryo.
 TUZLA_SEGMENTS = [
     Segment(
         idx=0,
@@ -211,7 +211,7 @@ def test_call_classifier_contract() -> None:
         assert f"- {call_type.value}:" in prompt
 
 
-async def test_call_classifier_on_hoca_scenario() -> None:
+async def test_call_classifier_on_sample_scenario() -> None:
     result = await CallClassifierAgent(model=scripted(CLASSIFICATION_JSON)).run(tuzla_ctx())
 
     assert result.status == "ok"
@@ -254,8 +254,8 @@ def test_crm_extraction_contract() -> None:
             assert f"- {member.value}:" in prompt, member
 
 
-async def test_crm_extraction_on_hoca_scenario() -> None:
-    """Hocanın örneğindeki 7 alanın tamamı."""
+async def test_crm_extraction_on_sample_scenario() -> None:
+    """Örnekteki 7 alanın tamamı."""
     result = await CrmExtractionAgent(model=scripted(CRM_JSON)).run(tuzla_ctx())
 
     assert result.status == "ok"
@@ -396,7 +396,7 @@ async def test_sales_analyzer_lost_on_price() -> None:
     assert result.output.evidence == "O fiyata olmaz, çok pahalı"
 
 
-async def test_sales_analyzer_converted_on_hoca_scenario() -> None:
+async def test_sales_analyzer_converted_on_sample_scenario() -> None:
     answer = (
         '{"outcome": "satisa_donustu", "loss_reason": null, "evidence": null, "confidence": 0.8}'
     )
@@ -470,7 +470,7 @@ def test_summarizer_contract() -> None:
     assert "- summary:" in prompt and "- key_points:" in prompt
 
 
-async def test_summarizer_on_hoca_scenario() -> None:
+async def test_summarizer_on_sample_scenario() -> None:
     result = await SummarizerAgent(model=scripted(SUMMARY_JSON)).run(tuzla_ctx())
 
     assert result.status == "ok"
@@ -559,7 +559,7 @@ def test_sentiment_analyzer_contract() -> None:
     assert "- complaint" in prompt or "Şikâyet (complaint)" in prompt
 
 
-async def test_sentiment_analyzer_neutral_on_hoca_scenario() -> None:
+async def test_sentiment_analyzer_neutral_on_sample_scenario() -> None:
     result = await SentimentAnalyzerAgent(model=scripted(SENTIMENT_JSON)).run(tuzla_ctx())
 
     assert result.status == "ok"
@@ -643,8 +643,8 @@ async def test_sentiment_analyzer_fenced_transcript_and_injection_flag() -> None
 # --- Beş agent birlikte (varsayılan akış) ------------------------------------------------------
 
 
-async def test_full_pipeline_on_hoca_scenario() -> None:
-    """Varsayılan akıştaki beş agent, sahte LLM'lerle hocanın senaryosunu uçtan uca işler."""
+async def test_full_pipeline_on_sample_scenario() -> None:
+    """Varsayılan akıştaki beş agent, sahte LLM'lerle örnek senaryoyu uçtan uca işler."""
     sales_json = '{"outcome": "satisa_donustu", "confidence": 0.85}'
     responses = {
         CALL_CLASSIFIER: CLASSIFICATION_JSON,

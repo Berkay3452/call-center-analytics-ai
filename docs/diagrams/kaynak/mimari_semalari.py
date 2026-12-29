@@ -5,7 +5,7 @@
 
 Renk anlamı: mor = yapay zekâ agent'ı / modülü, mavi = servis, turuncu = dış hizmet,
 yeşil = veri, kırmızı = hata yolu, kalın mor çerçeve = son sürümde eklenen parça.
-Sistem değişince şemalar ve `Sistem_mimarisi_v*.md` aynı işte güncellenir.
+Sistem değişince şemalar aynı işte güncellenir.
 """
 
 from __future__ import annotations
@@ -97,7 +97,7 @@ def genel_mimari() -> None:
     c.box(7, 69, 46, 12.5,
           "Next.js arayüz\nAdmin · Tekne Sahibi · Usta panelleri\ngiriş · kaydol · Teknelerim (tekne ekle) · oturum çerezi\n"
           "rota koruması · vekil rota, servis anahtarları · canlı transkript", "servis", fs=9)
-    c.box(62, 74.5, 30, 8, ".NET 10 API\nentegrasyon yöntemi\nhocadan bekleniyor", "servis", fs=9)
+    c.box(62, 74.5, 30, 8, ".NET 10 API\nentegrasyon yöntemi\nhenüz belli değil", "servis", fs=9)
     c.box(68, 68.5, 18, 4, "PostgreSQL · Redis", "veri", fs=9)
     c.line([(24, 92), (24, 90.5), (24, 81.5)], arrow=True)
     c.line([(54, 92), (54, 91), (40, 91), (40, 81.5)], arrow=True)

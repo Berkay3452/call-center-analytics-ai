@@ -66,7 +66,7 @@ def test_customers_and_boats_match_calls_meta() -> None:
         "Gökhan Polat",  # call_096
     }
 
-    # Hocanın örnek çağrısı için Tuzla Marina'da tekne bulunmalı
+    # Örnek çağrı için Tuzla Marina'da tekne bulunmalı
     tuzla_boats = [b for b in ds["boats"] if b["marina"] == "Tuzla Marina"]
     assert any(b["name"] == "Rüzgar" for b in tuzla_boats)
 

@@ -162,7 +162,7 @@ export const SALES_OUTCOME_LABELS: Record<SalesOutcomeType, string> = {
 };
 
 // ---------------------------------------------------------------------------
-// CRM Kaydı — 7 Temel Alan (Hocanın Şartı / CrmExtraction)
+// CRM Kaydı — 7 Temel Alan (CrmExtraction)
 // ---------------------------------------------------------------------------
 export interface CrmRecord {
   // Backend (CrmExtraction) konuşmada geçmeyen alanı UYDURMAZ ve null döndürür;

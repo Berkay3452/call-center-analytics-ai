@@ -357,7 +357,7 @@ class CustomerSearchItem(BaseModel):
 
 
 class CrmRecordItem(BaseModel):
-    """CRM ekranındaki bir öneri: hocanın 7 alanı + kaynağı olan çağrı."""
+    """CRM ekranındaki bir öneri: 7 temel alan + kaynağı olan çağrı."""
 
     call_id: UUID
     started_at: datetime

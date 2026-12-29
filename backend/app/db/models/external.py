@@ -2,7 +2,7 @@
 
 Bu tablolar Miço Usta uygulamasınındır; AI servisi canlıda bunları yalnızca OKUR. Geliştirmede
 ve testte sentetik veriyle (#23) doldurulmak üzere bizim veritabanımızda da oluşturulur. Gerçek
-şema hocadan gelince bu dosya ve migration'ı güncellenir.
+gerçek şema gelince bu dosya ve migration'ı güncellenir.
 """
 
 import uuid

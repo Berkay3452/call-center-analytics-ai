@@ -64,7 +64,7 @@ async def test_seed_fills_empty_database_and_is_idempotent() -> None:
 async def test_seeded_data_is_consistent() -> None:
     conn = await asyncpg.connect(_asyncpg_dsn(Settings().database_url), statement_cache_size=0)
     try:
-        # Hocanın örnek çağrısı: Tuzla Marina'daki Rüzgar teknesi ve sahibiyle eşleşmiş olmalı.
+        # Örnek çağrı: Tuzla Marina'daki Rüzgar teknesi ve sahibiyle eşleşmiş olmalı.
         row = await conn.fetchrow(
             "SELECT b.name, c.full_name, a.request_category, a.next_action"
             " FROM calls ca JOIN boats b ON b.id = ca.boat_id"

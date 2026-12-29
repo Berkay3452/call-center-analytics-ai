@@ -149,7 +149,7 @@ def test_split_marks_untouchable_test_set() -> None:
     assert {c for c, v in split.items() if v == "test"} == set(CALL_IDS[10:30] + CALL_IDS[50:70])
 
 
-def test_hoca_scenario_is_first_call() -> None:
+def test_sample_scenario_is_first_call() -> None:
     first = calls()["call_001"]["turns"][1]["text"]
     crm = truths()["call_001"]["crm"]
 

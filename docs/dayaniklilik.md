@@ -89,7 +89,7 @@ Bir çağrı analizi 4 istektir. Kota 40 istek/dk, uygulama sınırı 30 istek/d
 | # | Bulgu | Önem | Durum / öneri |
 |---|---|---|---|
 | 1 | 429'da ajan ~5 sn içinde pes ediyor; Retry-After yok | Yüksek | **Düzeltildi (#221):** bekle-ve-yeniden-dene (4/8/16 sn + pay, tavan 30 sn, 3 kez; `LLM_RATE_LIMIT_RETRIES`, `LLM_RATE_LIMIT_BACKOFF_S`) |
-| 2 | Tek işçi (`--pool=solo`) tüm çağrıları sıraya dizer; STT sırasında analiz de bekler | Orta | Sunumda `docker compose --profile app` (prefork) kullanın ya da `-c 4 --pool=threads`; STT için ayrı işçi (`-Q stt -c 1`) ve analiz için ayrı işçi (`-Q analysis`) açın |
+| 2 | Tek işçi (`--pool=solo`) tüm çağrıları sıraya dizer; STT sırasında analiz de bekler | Orta | Gösterimde `docker compose --profile app` (prefork) kullanın ya da `-c 4 --pool=threads`; STT için ayrı işçi (`-Q stt -c 1`) ve analiz için ayrı işçi (`-Q analysis`) açın |
 | 3 | `calls.error` ham sağlayıcı iletisi (İngilizce/JSON) gösteriyor | Orta | Türkçe, anlaşılır ileti (ör. "Yapay zekâ servisi şu an yanıt vermiyor, biraz sonra yeniden deneyin") + ayrıntı yalnızca `agent_runs`'ta; **ayrı issue önerilir** |
 | 4 | Tüm alanları isteğe bağlı CRM şeması alakasız JSON'u "başarılı" sayıyor (sessiz boş sonuç) | Orta | `CrmExtraction` için "en az bir alan dolu" doğrulaması; **ayrı issue önerilir** (ajan alanı) |
 | 5 | Semafor, SDK'nın kendi Retry-After uykusunu da tutuyor | Düşük | `LLM_MAX_RETRIES=0` ve beklemeyi ajan katmanında yapmak (kısmen #221'de) |
